@@ -1,0 +1,19 @@
+[global]
+   workgroup = WORKGROUP
+   server string = %h Storage Server (Samba)
+   dns proxy = no
+   server role = standalone server
+   server min protocol = SMB2
+   smb encrypt = desired
+   obey pam restrictions = yes
+   map to guest = bad user
+
+[storage]
+   comment = Almacenamiento Centralizado HomeLab
+   path = /srv/datos
+   browseable = yes
+   read only = no
+   guest ok = no
+   create mask = 0775
+   directory mask = 0775
+   valid users = @smbgroup, storage_user

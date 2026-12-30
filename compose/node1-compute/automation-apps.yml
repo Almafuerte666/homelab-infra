@@ -1,0 +1,42 @@
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - /datos/docker/homeassistant:/config
+      - /run/dbus:/run/dbus:ro
+
+  nexdeck:
+    image: ghcr.io/nexdeck/nexdeck:latest
+    container_name: nexdeck
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - /datos/docker/nexdeck:/app/data
+
+  pairdrop:
+    image: lscr.io/linuxserver/pairdrop:latest
+    container_name: pairdrop
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    ports:
+      - "3005:3000"
+
+  threadfin:
+    image: fyb3roptik/threadfin:latest
+    container_name: threadfin
+    restart: unless-stopped
+    ports:
+      - "34400:34400"
+    volumes:
+      - /datos/docker/threadfin/conf:/home/threadfin/conf
+      - /datos/docker/threadfin/temp:/tmp/threadfin

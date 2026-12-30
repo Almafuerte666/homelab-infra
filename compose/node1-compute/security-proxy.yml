@@ -1,0 +1,82 @@
+networks:
+  proxy_net:
+    driver: bridge
+  socket_net:
+    internal: true
+
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: docker-socket-proxy
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      INFO: 1
+      NETWORKS: 1
+      VOLUMES: 1
+      POST: 0
+    networks:
+      - socket_net
+
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8080:80/tcp"
+    environment:
+      TZ: ${TZ}
+      WEBPASSWORD: ${PIHOLE_WEBPASSWORD}
+    volumes:
+      - /datos/docker/pihole/etc-pihole:/etc/pihole
+      - /datos/docker/pihole/etc-dnsmasq.d:/etc/dnsmasq.d
+    networks:
+      - proxy_net
+
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "81:81"
+      - "443:443"
+    volumes:
+      - /datos/docker/npm/data:/data
+      - /datos/docker/npm/letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy_net
+
+  crowdsec:
+    image: crowdsecurity/crowdsec:latest
+    container_name: crowdsec
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      COLLECTIONS: "crowdsecurity/linux crowdsecurity/nginx-proxy-manager crowdsecurity/sshd"
+    volumes:
+      - /datos/docker/crowdsec/config:/etc/crowdsec
+      - /datos/docker/crowdsec/data:/var/lib/crowdsec/data
+      - /datos/docker/npm/data/logs:/var/log/npm:ro
+      - /var/log/auth.log:/var/log/auth.log:ro
+    networks:
+      - proxy_net
+
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://vault.homelab.local"
+      SIGNUPS_ALLOWED: "false"
+      ADMIN_TOKEN: ${VAULTWARDEN_ADMIN_TOKEN}
+    volumes:
+      - /datos/docker/vaultwarden:/data
+    networks:
+      - proxy_net

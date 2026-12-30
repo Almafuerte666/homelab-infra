@@ -1,0 +1,54 @@
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    environment: { PUID: "${PUID}", PGID: "${PGID}", TZ: "${TZ}" }
+    ports: ["9696:9696"]
+    volumes: [/srv/datos/docker-data/prowlarr:/config]
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    environment: { PUID: "${PUID}", PGID: "${PGID}", TZ: "${TZ}" }
+    ports: ["8989:8989"]
+    volumes: [/srv/datos/docker-data/sonarr:/config, /srv/datos/media:/media]
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    environment: { PUID: "${PUID}", PGID: "${PGID}", TZ: "${TZ}" }
+    ports: ["7878:7878"]
+    volumes: [/srv/datos/docker-data/radarr:/config, /srv/datos/media:/media]
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    restart: unless-stopped
+    environment: { PUID: "${PUID}", PGID: "${PGID}", TZ: "${TZ}" }
+    ports: ["8686:8686"]
+    volumes: [/srv/datos/docker-data/lidarr:/config, /srv/datos/media:/media]
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    restart: unless-stopped
+    environment: { PUID: "${PUID}", PGID: "${PGID}", TZ: "${TZ}" }
+    ports: ["6767:6767"]
+    volumes: [/srv/datos/docker-data/bazarr:/config, /srv/datos/media:/media]
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    environment: { PUID: "${PUID}", PGID: "${PGID}", TZ: "${TZ}", WEBUI_PORT: 8085 }
+    ports: ["8085:8085", "6881:6881", "6881:6881/udp"]
+    volumes: [/srv/datos/docker-data/qbittorrent:/config, /srv/datos/media/downloads:/downloads]
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    ports: ["8191:8191"]

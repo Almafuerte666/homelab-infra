@@ -1,0 +1,15 @@
+[Unit]
+Description=Scream Network Audio Receiver (Unicast PCM)
+After=network.target sound.target alsa-state.service
+Wants=sound.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/scream -u -p 4010 -t 50
+Restart=always
+RestartSec=5
+User=sysadmin
+SupplementaryGroups=audio
+
+[Install]
+WantedBy=multi-user.target

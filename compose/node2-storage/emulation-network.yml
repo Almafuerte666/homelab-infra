@@ -1,0 +1,40 @@
+services:
+  romm:
+    image: rommapp/romm:latest
+    container_name: romm
+    restart: unless-stopped
+    depends_on: [romm-db]
+    ports: ["8082:8080"]
+    environment:
+      DB_HOST: romm-db
+      DB_NAME: ${ROMM_DB_NAME}
+      DB_USER: ${ROMM_DB_USER}
+      DB_PASSWD: ${ROMM_DB_PASSWORD}
+      ROMM_AUTH_SECRET_KEY: ${ROMM_AUTH_SECRET_KEY}
+    volumes:
+      - /srv/datos/docker-data/romm/resources:/romm/resources
+      - /srv/datos/docker-data/romm/assets:/romm/assets
+      - /srv/datos/library:/romm/library
+
+  romm-db:
+    image: mariadb:11
+    container_name: romm-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${ROMM_DB_NAME}
+      MYSQL_USER: ${ROMM_DB_USER}
+      MYSQL_PASSWORD: ${ROMM_DB_PASSWORD}
+    volumes:
+      - /srv/datos/docker-data/romm/mysql:/var/lib/mysql
+
+  netalertx:
+    image: jokobsk/netalertx:latest
+    container_name: netalertx
+    restart: unless-stopped
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW, NET_BIND_SERVICE]
+    environment: { TZ: "${TZ}", PORT: 20211 }
+    volumes:
+      - /srv/datos/docker-data/netalertx/config:/app/config
+      - /srv/datos/docker-data/netalertx/db:/app/db
